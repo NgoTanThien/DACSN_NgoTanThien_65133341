@@ -1,110 +1,116 @@
-import json
 import os
-from src.textrank import summarize_textrank, summarize_lead_k
-from src.rouge import evaluate_summary
 from src.preprocessing import split_sentences
+from src.k_selection import select_k_by_reference, select_k_by_ratio
+from src.evaluation import (
+    load_dataset,
+    evaluate_method_on_dataset,
+    analyze_wins_and_losses,
+    print_prf_table,
+)
 
 
-def run_week4_evaluation():
+def print_case_table(header_title: str, items: list) -> None:
+    print(f"\n--- {header_title} ---")
+    print(f"{'MÃ BÀI':<8} | {'CÂU':<4} | {'CÂU TR CHỌN':<13} | {'TR R-1':<7} | {'LD R-1':<7} | {'DELTA':<8} | {'TIÊU ĐỀ'}")
+    print("-" * 124)
+    for item in items:
+        idx_str = str(item["tr_indices"])
+        short_t = item["title"][:58] + "..." if len(item["title"]) > 58 else item["title"]
+        print(
+            f"{item['id']:<8} | {item['sentence_count']:<4d} | {idx_str:<13} | "
+            f"{item['tr_r1']:<7.4f} | {item['ld_r1']:<7.4f} | {item['diff_r1']:<+8.4f} | {short_t}"
+        )
+
+
+def run_week5_evaluation() -> None:
     dataset_path = os.path.join(os.path.dirname(__file__), "data", "vietnamese_news_dataset.json")
-    with open(dataset_path, "r", encoding="utf-8") as f:
-        dataset = json.load(f)
+    dataset = load_dataset(dataset_path)
 
     total_articles = len(dataset)
-    print("=" * 105)
-    print("CHƯƠNG TRÌNH ĐÁNH GIÁ TÓM TẮT VĂN BẢN TIẾNG VIỆT")
-    print(f"Tổng số bài báo thực nghiệm: {total_articles} bài thật từ VietNews (mỗi bài >= 10 câu)")
-    print("Mô hình so sánh: TextRank (Top-3 giữ thứ tự gốc) vs Baseline Lead-3 (3 câu đầu)")
-    print("Độ đo tự cài đặt: ROUGE-1, ROUGE-2, ROUGE-L (Precision, Recall, F1-Score)")
-    print("=" * 105)
+    sent_counts = [len(split_sentences(a["content"])) for a in dataset]
+    ref_counts = [len(split_sentences(a["reference_summary"])) for a in dataset]
+    urls_valid = sum(1 for a in dataset if a.get("source_url"))
 
-    # 1. Minh họa chi tiết bài báo đầu tiên
-    sample = dataset[0]
-    sample_content = sample["content"]
-    sample_ref = sample["reference_summary"]
+    print("=" * 124)
+    print("CHƯƠNG TRÌNH THỰC NGHIỆM TÓM TẮT VĂN BẢN TIẾNG VIỆT - TUẦN 5")
+    print(f"Tập dữ liệu: {total_articles} bài báo thật từ VietNews | Nguồn URL kiểm chứng: {urls_valid}/{total_articles} bài")
+    print(
+        f"Số câu bài báo: min={min(sent_counts)}, max={max(sent_counts)}, TB={sum(sent_counts)/total_articles:.2f} | "
+        f"Số câu tóm tắt tham chiếu: min={min(ref_counts)}, max={max(ref_counts)}, TB={sum(ref_counts)/total_articles:.2f}"
+    )
+    print("=" * 124)
 
-    sample_tr_sum, _ = summarize_textrank(sample_content, top_k=3)
-    sample_ld_sum = summarize_lead_k(sample_content, top_k=3)
+    k_fixed_3 = lambda art, n: 3
+    k_by_ref = lambda art, n: select_k_by_reference(art["reference_summary"], n)
+    k_ratio_10 = lambda art, n: select_k_by_ratio(n, ratio=0.10, min_k=1)
+    k_ratio_15 = lambda art, n: select_k_by_ratio(n, ratio=0.15, min_k=1)
 
-    print(f"\n[PHẦN 1: MINH HỌA CHI TIẾT BÀI BÁO MẪU {sample['id']}]")
-    print(f"Tiêu đề : {sample['title']}")
-    print(f"Nguồn   : {sample['source']}")
-    print(f"Số câu  : {sample['sentence_count']} câu")
+    # PHẦN 1: Chọn K động so với K = 3 (đầy đủ Precision / Recall / F1)
+    tr_k3, tr_k3_per, avg_k3 = evaluate_method_on_dataset(dataset, k_fixed_3, "textrank", "log_overlap")
+    ld_k3, ld_k3_per, _ = evaluate_method_on_dataset(dataset, k_fixed_3, "lead")
 
-    print("\n--- TÓM TẮT THAM CHIẾU (REFERENCE SUMMARY / BẢN GỐC TÒA SOẠN): ---")
-    print(sample_ref)
+    tr_kref, _, avg_kref = evaluate_method_on_dataset(dataset, k_by_ref, "textrank", "log_overlap")
+    ld_kref, _, _ = evaluate_method_on_dataset(dataset, k_by_ref, "lead")
 
-    print("\n--- KẾT QUẢ TÓM TẮT TEXTRANK (TOP-3, GIỮ THỨ TỰ XUẤT HIỆN BAN ĐẦU): ---")
-    print(sample_tr_sum)
+    tr_r10, _, avg_kr10 = evaluate_method_on_dataset(dataset, k_ratio_10, "textrank", "log_overlap")
+    ld_r10, _, _ = evaluate_method_on_dataset(dataset, k_ratio_10, "lead")
 
-    print("\n--- KẾT QUẢ TÓM TẮT BASELINE LEAD-3 (3 CÂU ĐẦU TIÊN CỦA BÀI BÁO): ---")
-    print(sample_ld_sum)
+    tr_r15, _, avg_kr15 = evaluate_method_on_dataset(dataset, k_ratio_15, "textrank", "log_overlap")
+    ld_r15, _, _ = evaluate_method_on_dataset(dataset, k_ratio_15, "lead")
 
-    s_tr_eval = evaluate_summary(sample_tr_sum, sample_ref)
-    s_ld_eval = evaluate_summary(sample_ld_sum, sample_ref)
-    print("\n--- ĐIỂM ROUGE TRÊN BÀI MẪU VN_001: ---")
-    print(f"TextRank : ROUGE-1 F1={s_tr_eval['rouge_1']['f1']:.4f} | "
-          f"ROUGE-2 F1={s_tr_eval['rouge_2']['f1']:.4f} | "
-          f"ROUGE-L F1={s_tr_eval['rouge_l']['f1']:.4f}")
-    print(f"Lead-3   : ROUGE-1 F1={s_ld_eval['rouge_1']['f1']:.4f} | "
-          f"ROUGE-2 F1={s_ld_eval['rouge_2']['f1']:.4f} | "
-          f"ROUGE-L F1={s_ld_eval['rouge_l']['f1']:.4f}")
+    print_prf_table(
+        "[PHẦN 1] SO SÁNH CHIẾN LƯỢC CHỌN K (K=3 CỐ ĐỊNH VS K THEO THAM CHIẾU VS K THEO TỈ LỆ ĐỘ DÀI) - ĐẦY ĐỦ P / R / F1",
+        [
+            ("TextRank gốc (K = 3)", avg_k3, tr_k3),
+            ("Lead-K Baseline (K = 3)", avg_k3, ld_k3),
+            ("TextRank gốc (K = K_ref)", avg_kref, tr_kref),
+            ("Lead-K Baseline (K = K_ref)", avg_kref, ld_kref),
+            ("TextRank gốc (K = 10% độ dài)", avg_kr10, tr_r10),
+            ("Lead-K Baseline (K = 10%)", avg_kr10, ld_r10),
+            ("TextRank gốc (K = 15% độ dài)", avg_kr15, tr_r15),
+            ("Lead-K Baseline (K = 15%)", avg_kr15, ld_r15),
+        ]
+    )
 
-    # 2. Chạy đánh giá và in đầy đủ kết quả toàn bộ 40 bài báo
-    print("\n" + "=" * 105)
-    print(f"[PHẦN 2: BẢNG KẾT QUẢ ĐÁNH GIÁ CHI TIẾT TỪNG BÀI BÁO (ĐỦ {total_articles}/{total_articles} BÀI)]")
-    print("=" * 105)
-    print(f"{'STT':<4} | {'MÃ BÀI':<8} | {'SỐ CÂU':<7} | {'TIÊU ĐỀ BÀI BÁO (RÚT GỌN)':<45} | {'TEXTRANK R-1':<13} | {'LEAD-3 R-1':<11}")
-    print("-" * 105)
+    # PHẦN 2: So sánh TextRank gốc với 2 biến thể (Bỏ log & Cosine TF-IDF)
+    tr_raw_k3, _, _ = evaluate_method_on_dataset(dataset, k_fixed_3, "textrank", "raw_overlap")
+    tr_tfidf_k3, _, _ = evaluate_method_on_dataset(dataset, k_fixed_3, "textrank", "tfidf_cosine")
 
-    tr_r1_list, tr_r2_list, tr_rl_list = [], [], []
-    ld_r1_list, ld_r2_list, ld_rl_list = [], [], []
+    tr_raw_kref, _, _ = evaluate_method_on_dataset(dataset, k_by_ref, "textrank", "raw_overlap")
+    tr_tfidf_kref, _, _ = evaluate_method_on_dataset(dataset, k_by_ref, "textrank", "tfidf_cosine")
 
-    for idx, article in enumerate(dataset):
-        content = article["content"]
-        ref = article["reference_summary"]
+    print_prf_table(
+        "[PHẦN 2A] SO SÁNH TEXTRANK GỐC VỚI 2 BIẾN THỂ TẠI K = 3 (40 BÀI VIETNEWS)",
+        [
+            ("TextRank gốc (Chuẩn hóa log)", avg_k3, tr_k3),
+            ("TextRank biến thể 1 (Bỏ log)", avg_k3, tr_raw_k3),
+            ("TextRank biến thể 2 (TF-IDF)", avg_k3, tr_tfidf_k3),
+            ("Lead-3 (Baseline)", avg_k3, ld_k3),
+        ]
+    )
 
-        tr_summary, _ = summarize_textrank(content, top_k=3)
-        ld_summary = summarize_lead_k(content, top_k=3)
+    print_prf_table(
+        "[PHẦN 2B] SO SÁNH TEXTRANK GỐC VỚI 2 BIẾN THỂ TẠI K = K_REF (THEO SỐ CÂU THAM CHIẾU)",
+        [
+            ("TextRank gốc (Chuẩn hóa log)", avg_kref, tr_kref),
+            ("TextRank biến thể 1 (Bỏ log)", avg_kref, tr_raw_kref),
+            ("TextRank biến thể 2 (TF-IDF)", avg_kref, tr_tfidf_kref),
+            ("Lead-K_ref (Baseline)", avg_kref, ld_kref),
+        ]
+    )
 
-        tr_eval = evaluate_summary(tr_summary, ref)
-        ld_eval = evaluate_summary(ld_summary, ref)
-
-        tr_r1_list.append(tr_eval["rouge_1"]["f1"])
-        tr_r2_list.append(tr_eval["rouge_2"]["f1"])
-        tr_rl_list.append(tr_eval["rouge_l"]["f1"])
-
-        ld_r1_list.append(ld_eval["rouge_1"]["f1"])
-        ld_r2_list.append(ld_eval["rouge_2"]["f1"])
-        ld_rl_list.append(ld_eval["rouge_l"]["f1"])
-
-        short_title = article["title"][:42] + "..." if len(article["title"]) > 42 else article["title"]
-        print(f"{idx + 1:02d}   | {article['id']:<8} | {article['sentence_count']:2d} câu | {short_title:<45} | {tr_eval['rouge_1']['f1']:<13.4f} | {ld_eval['rouge_1']['f1']:<11.4f}")
-
-    # 3. Tổng kết điểm trung bình
-    avg_tr_r1 = sum(tr_r1_list) / len(tr_r1_list)
-    avg_tr_r2 = sum(tr_r2_list) / len(tr_r2_list)
-    avg_tr_rl = sum(tr_rl_list) / len(tr_rl_list)
-
-    avg_ld_r1 = sum(ld_r1_list) / len(ld_r1_list)
-    avg_ld_r2 = sum(ld_r2_list) / len(ld_r2_list)
-    avg_ld_rl = sum(ld_rl_list) / len(ld_rl_list)
-
-    print("=" * 105)
-    print(f"\n[PHẦN 3: BẢNG SO SÁNH TỔNG HỢP F1-SCORE TRUNG BÌNH TRÊN TOÀN BỘ {total_articles} BÀI]")
-    print("-" * 75)
-    print(f"{'PHƯƠNG PHÁP TÓM TẮT':<25} | {'ROUGE-1 F1':<13} | {'ROUGE-2 F1':<13} | {'ROUGE-L F1':<13}")
-    print("-" * 75)
-    print(f"{'TextRank (Top-3)':<25} | {avg_tr_r1:<13.4f} | {avg_tr_r2:<13.4f} | {avg_tr_rl:<13.4f}")
-    print(f"{'Lead-3 (Baseline)':<25} | {avg_ld_r1:<13.4f} | {avg_ld_r2:<13.4f} | {avg_ld_rl:<13.4f}")
-    print("=" * 75)
-
-    return {
-        "textrank": {"rouge_1": avg_tr_r1, "rouge_2": avg_tr_r2, "rouge_l": avg_tr_rl},
-        "lead_3": {"rouge_1": avg_ld_r1, "rouge_2": avg_ld_r2, "rouge_l": avg_ld_rl}
-    }
+    # PHẦN 3: Phân tích 5 bài TextRank thua Lead-3 nhiều nhất và 5 bài thắng nhiều nhất
+    analysis = analyze_wins_and_losses(tr_k3_per, ld_k3_per, top_n=5)
+    print("\n" + "=" * 124)
+    print(
+        f"[PHẦN 3] PHÂN TÍCH LỖI (K = 3): "
+        f"TEXTRANK THẮNG {analysis['wins']} BÀI | THUA {analysis['losses']} BÀI | HÒA {analysis['ties']} BÀI"
+    )
+    print("=" * 124)
+    print_case_table("TOP 5 BÀI TEXTRANK THUA LEAD-3 NHIỀU NHẤT (THEO DELTA ROUGE-1 F1)", analysis["worst"])
+    print_case_table("TOP 5 BÀI TEXTRANK THẮNG LEAD-3 NHIỀU NHẤT (THEO DELTA ROUGE-1 F1)", analysis["best"])
+    print("=" * 124)
 
 
 if __name__ == "__main__":
-    run_week4_evaluation()
-
+    run_week5_evaluation()

@@ -1,5 +1,5 @@
-from typing import List, Tuple, Dict, Any
-from src.preprocessing import split_sentences, preprocess_document
+from typing import Any, Dict, List, Tuple
+from src.preprocessing import preprocess_document
 from src.similarity import build_similarity_matrix
 from src.pagerank import run_pagerank_iterative
 
@@ -9,32 +9,36 @@ def summarize_textrank(
     top_k: int = 3,
     damping_factor: float = 0.85,
     epsilon: float = 1e-5,
-    max_iterations: int = 100
+    max_iterations: int = 100,
+    similarity_method: str = "log_overlap"
 ) -> Tuple[str, List[Dict[str, Any]]]:
     """
-    Tóm tắt trích rút văn bản sử dụng giải thuật TextRank:
-    1. Tiền xử lý văn bản thành các câu gốc và tập từ khóa đã làm sạch.
-    2. Xây dựng ma trận tương đồng trọng số giữa các câu.
-    3. Chạy thuật toán PageRank lặp đến khi hội tụ để tính điểm trọng số mỗi câu.
-    4. Trích chọn Top-K câu có điểm số cao nhất.
-    5. Sắp xếp lại Top-K câu theo đúng thứ tự xuất hiện ban đầu trong văn bản
-       nhằm bảo toàn mạch liên kết tự nhiên của bài viết.
+    Tóm tắt trích rút văn bản bằng giải thuật TextRank:
+    - Xây dựng ma trận tương đồng theo similarity_method ('log_overlap', 'raw_overlap', 'tfidf_cosine').
+    - Chạy PageRank lặp đến khi hội tụ để xếp hạng câu.
+    - Trích chọn Top-K câu điểm cao nhất và sắp xếp lại theo thứ tự xuất hiện ban đầu.
     """
     original_sentences, tokenized_sentences = preprocess_document(document)
     total_sentences = len(original_sentences)
 
-    if total_sentences == 0:
+    if total_sentences == 0 or top_k <= 0:
         return "", []
 
     if total_sentences <= top_k:
         details = [
-            {"index": idx, "sentence": s, "score": 1.0 / total_sentences}
+            {
+                "original_index": idx,
+                "sentence": s,
+                "score": 1.0 / total_sentences,
+                "rank": idx + 1,
+                "selected": True
+            }
             for idx, s in enumerate(original_sentences)
         ]
         return " ".join(original_sentences), details
 
-    matrix_w = build_similarity_matrix(tokenized_sentences)
-    scores, iterations = run_pagerank_iterative(
+    matrix_w = build_similarity_matrix(tokenized_sentences, method=similarity_method)
+    scores, _ = run_pagerank_iterative(
         matrix_w,
         damping_factor=damping_factor,
         epsilon=epsilon,
@@ -48,6 +52,7 @@ def summarize_textrank(
     )
 
     top_k_items = ranked_items[:top_k]
+    selected_index_set = {idx for idx, _ in top_k_items}
 
     # Sắp xếp lại theo chỉ số xuất hiện ban đầu (giữ thứ tự gốc)
     preserved_order_items = sorted(top_k_items, key=lambda item: item[0])
@@ -60,22 +65,10 @@ def summarize_textrank(
             "original_index": idx,
             "sentence": original_sentences[idx],
             "score": score,
-            "rank": rank + 1
+            "rank": rank + 1,
+            "selected": idx in selected_index_set
         }
         for rank, (idx, score) in enumerate(ranked_items)
     ]
 
     return summary_text, details
-
-
-def summarize_lead_k(document: str, top_k: int = 3) -> str:
-    """
-    Tóm tắt baseline Lead-K:
-    Trích chọn trực tiếp K câu đầu tiên của bài báo (thường mang thông tin sapo chính).
-    """
-    original_sentences = split_sentences(document)
-    if not original_sentences:
-        return ""
-    selected = original_sentences[:top_k]
-    return " ".join(selected)
-

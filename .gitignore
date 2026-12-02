@@ -1,7 +1,10 @@
 __pycache__/
-*.pyc
+**/__pycache__/
+*.py[cod]
+*$py.class
 .venv/
 .idea/
 .vscode/
 ~$*
-
+*.docx
+KICH_BAN_*.txt

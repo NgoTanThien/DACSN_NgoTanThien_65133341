@@ -1,5 +1,6 @@
 import re
-from typing import List, Tuple, Dict, Counter
+from collections import Counter
+from typing import Dict, List, Tuple
 
 
 def rouge_tokenize(text: str) -> List[str]:
@@ -25,12 +26,6 @@ def compute_rouge_n(
     ref_tokens: List[str],
     n: int = 1
 ) -> Dict[str, float]:
-    """
-    Tính ROUGE-N (N=1 hoặc N=2) tự cài đặt:
-    Recall = Overlap_count / len(ref_ngrams)
-    Precision = Overlap_count / len(cand_ngrams)
-    F1 = 2 * P * R / (P + R)
-    """
     cand_ngrams = get_ngrams(cand_tokens, n)
     ref_ngrams = get_ngrams(ref_tokens, n)
 
@@ -86,12 +81,6 @@ def compute_rouge_l(
     cand_tokens: List[str],
     ref_tokens: List[str]
 ) -> Dict[str, float]:
-    """
-    Tính ROUGE-L dựa trên LCS tự cài đặt:
-    Recall = LCS / len(ref_tokens)
-    Precision = LCS / len(cand_tokens)
-    F1 = 2 * P * R / (P + R)
-    """
     m = len(ref_tokens)
     n = len(cand_tokens)
 
@@ -132,3 +121,25 @@ def evaluate_summary(candidate: str, reference: str) -> Dict[str, Dict[str, floa
         "rouge_l": rouge_l
     }
 
+
+def aggregate_rouge_scores(
+    eval_list: List[Dict[str, Dict[str, float]]]
+) -> Dict[str, Dict[str, float]]:
+    """
+    Tính giá trị trung bình cộng Precision, Recall, F1 cho ROUGE-1, ROUGE-2, ROUGE-L
+    trên toàn bộ danh sách kết quả đánh giá từng bài báo.
+    """
+    metrics = ("rouge_1", "rouge_2", "rouge_l")
+    fields = ("precision", "recall", "f1")
+
+    if not eval_list:
+        return {m: {f: 0.0 for f in fields} for m in metrics}
+
+    total = float(len(eval_list))
+    aggregated: Dict[str, Dict[str, float]] = {}
+    for m in metrics:
+        aggregated[m] = {
+            f: sum(item[m][f] for item in eval_list) / total
+            for f in fields
+        }
+    return aggregated

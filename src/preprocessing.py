@@ -11,7 +11,7 @@ VIETNAMESE_STOPWORDS: Set[str] = {
 
 COMMON_ABBREVIATIONS: List[str] = [
     "TP", "TAND", "VKSND", "CSGT", "CSĐT", "SN", "ThS", "TS", "PGS", "GS", "BS",
-    "HĐXX", "UBND", "HĐND", "QL", "BTV", "PV", "SN", "TW"
+    "HĐXX", "UBND", "HĐND", "QL", "BTV", "PV", "TW"
 ]
 
 
