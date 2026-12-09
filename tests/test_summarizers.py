@@ -48,6 +48,8 @@ class TestSummarizers(unittest.TestCase):
         self.assertEqual(select_k_by_ratio(total_sentences=15, ratio=0.10), 2)
         self.assertEqual(select_k_by_ratio(total_sentences=12, ratio=0.15), 2)
         self.assertEqual(select_k_by_ratio(total_sentences=20, ratio=0.15), 3)
+        self.assertEqual(select_k_by_ratio(total_sentences=15, ratio=0.20), 3)
+        self.assertEqual(select_k_by_ratio(total_sentences=20, ratio=0.20), 4)
         self.assertEqual(select_k_by_ratio(total_sentences=3, ratio=0.10), 1)
 
 

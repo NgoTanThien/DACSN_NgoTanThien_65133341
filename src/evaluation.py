@@ -128,3 +128,35 @@ def print_prf_table(title: str, rows: List[Tuple[str, float, Dict[str, Dict[str,
             f"{rl['precision']:<6.4f} {rl['recall']:<6.4f} {rl['f1']:<6.4f}"
         )
     print("=" * 124)
+
+
+def print_statistical_comparison_table(
+    title: str,
+    rows: List[Tuple[str, str, Dict[str, Any]]],
+    label_a: str = "TR",
+    label_b: str = "LEAD"
+) -> None:
+    """
+    In bảng kiểm định ý nghĩa thống kê (Paired Bootstrap CI 95%, p_boot và Exact Sign Test).
+    Mỗi phần tử trong rows là bộ (tên cấu hình, tên thước đo, dict {'bootstrap': ..., 'sign_test': ...}).
+    """
+    print("\n" + "=" * 124)
+    print(title)
+    print("=" * 124)
+    header = (
+        f"{'CẤU HÌNH':<26} | {'ĐỘ ĐO':<8} | {label_a:<6} {label_b:<6} {'DIFF':<7} | "
+        f"{'CI 95% (BOOTSTRAP)':<20} | {'P_BOOT':<6} | {'SIGN (W/L/T)':<12} {'P_SIGN':<6} | {'KẾT LUẬN'}"
+    )
+    print(header)
+    print("-" * 124)
+    for cfg_name, metric_label, res in rows:
+        b = res["bootstrap"]
+        s = res["sign_test"]
+        ci_str = f"[{b['ci_low']:+.4f}, {b['ci_high']:+.4f}]"
+        wlt_str = f"{s['wins']}/{s['losses']}/{s['ties']}"
+        sig_label = "Có ý nghĩa" if b["significant_ci"] else "Chưa đủ ý nghĩa"
+        print(
+            f"{cfg_name:<26} | {metric_label:<8} | {b['mean_a']:<6.4f} {b['mean_b']:<6.4f} {b['obs_diff']:<+7.4f} | "
+            f"{ci_str:<20} | {b['p_value']:<6.4f} | {wlt_str:<12} {s['p_value']:<6.4f} | {sig_label}"
+        )
+    print("=" * 124)

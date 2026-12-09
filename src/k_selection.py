@@ -4,6 +4,7 @@ from src.preprocessing import split_sentences
 
 def select_k_by_reference(reference_summary: str, total_sentences: int) -> int:
     """
+    Cấu hình tham khảo (Oracle - biết trước độ dài tóm tắt mẫu):
     Chọn số câu K bằng đúng số câu của bản tóm tắt tham chiếu (giới hạn trong [1, total_sentences]).
     """
     if total_sentences <= 0:
@@ -20,7 +21,8 @@ def select_k_by_ratio(
     max_k: Optional[int] = None
 ) -> int:
     """
-    Chọn số câu K theo tỉ lệ độ dài bài báo (ví dụ ratio=0.10 tương ứng 10% số câu).
+    Chiến lược thực tế không dùng độ dài tóm tắt mẫu:
+    Chọn số câu K theo tỉ lệ độ dài bài báo (ví dụ 0.10, 0.15, 0.20 tương ứng 10% - 20% số câu).
     """
     if total_sentences <= 0:
         return 0
