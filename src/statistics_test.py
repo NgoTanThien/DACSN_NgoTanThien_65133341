@@ -47,6 +47,7 @@ def paired_bootstrap_test(
             "prob_a_gt_b": 0.0,
             "significant_ci": False,
             "significant_p": False,
+            "is_significant": False,
             "n_resamples": n_resamples,
         }
 
@@ -79,6 +80,7 @@ def paired_bootstrap_test(
     p_value = extreme_count / float(n_resamples)
     prob_a_gt_b = positive_count / float(n_resamples)
     significant_ci = (ci_low > 0.0) or (ci_high < 0.0)
+    significant_p = p_value < alpha
 
     return {
         "n": n,
@@ -90,7 +92,8 @@ def paired_bootstrap_test(
         "p_value": p_value,
         "prob_a_gt_b": prob_a_gt_b,
         "significant_ci": significant_ci,
-        "significant_p": p_value < alpha,
+        "significant_p": significant_p,
+        "is_significant": significant_ci and significant_p,
         "n_resamples": n_resamples,
     }
 

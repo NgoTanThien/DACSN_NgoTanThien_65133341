@@ -36,7 +36,7 @@ def run_week6_evaluation() -> None:
     all_ds = orig_ds + multi_ds
 
     print("=" * 124)
-    print("CHƯƠNG TRÌNH THỰC NGHIỆM TÓM TẮT VĂN BẢN TIẾNG VIỆT - TUẦN 6")
+    print("CHƯƠNG TRÌNH THỰC NGHIỆM TÓM TẮT VĂN BẢN TIẾNG VIỆT - TEXTRANK VS LEAD-K")
     summarize_dataset_header("Tập gốc (40 bài)", orig_ds)
     summarize_dataset_header("Tập mở rộng đa chuyên mục (40 bài mới)", multi_ds)
     summarize_dataset_header("Tập gộp toàn bộ (80 bài)", all_ds)
@@ -152,10 +152,13 @@ def run_week6_evaluation() -> None:
     )
 
     category_groups = [
-        ("Pháp luật / Tòa án (37 bài gốc)", [a for a in orig_ds if a["category"] == "Pháp luật / Tòa án"]),
-        ("Kinh tế (14 bài mới)", [a for a in multi_ds if a["category"] == "Kinh tế"]),
-        ("Giáo dục (13 bài mới)", [a for a in multi_ds if a["category"] == "Giáo dục"]),
-        ("Thể thao (13 bài mới)", [a for a in multi_ds if a["category"] == "Thể thao"]),
+        ("Tập gốc (40 bài: 37 PL/2 KT/1 XH)", orig_ds),
+        ("  - Riêng Pháp luật (37/40 gốc)", [a for a in orig_ds if a["category"] == "Pháp luật / Tòa án"]),
+        ("Kinh tế (14 bài mở rộng)", [a for a in multi_ds if a["category"] == "Kinh tế"]),
+        ("Giáo dục (13 bài mở rộng)", [a for a in multi_ds if a["category"] == "Giáo dục"]),
+        ("Thể thao (13 bài mở rộng)", [a for a in multi_ds if a["category"] == "Thể thao"]),
+        ("Tập mở rộng (40 bài: KT/GD/TT)", multi_ds),
+        ("Tập gộp toàn bộ (80 bài)", all_ds),
     ]
 
     print("\n" + "=" * 124)
@@ -165,7 +168,7 @@ def run_week6_evaluation() -> None:
         k_fn = lambda art, n, rv=ratio_val: select_k_by_ratio(n, ratio=rv, min_k=1)
         print(f"\n--- {ratio_label} ---")
         print(
-            f"{'CHUYÊN MỤC':<32} | {'TB K':<4} | {'TR-GỐC':<6} {'TR-TFIDF':<8} {'LEAD-K':<6} | "
+            f"{'CHUYÊN MỤC / TẬP DỮ LIỆU':<34} | {'TB K':<4} | {'TR-GỐC':<6} {'TR-TFIDF':<8} {'LEAD-K':<6} | "
             f"{'DIFF R-1':<8} | {'CI 95% R-1 (BOOTSTRAP)':<20} | {'DIFF R-2':<8} | {'DIFF R-L':<8}"
         )
         print("-" * 124)
@@ -179,7 +182,7 @@ def run_week6_evaluation() -> None:
             bl = g_stats["rouge_l"]["bootstrap"]
             ci_str = f"[{b1['ci_low']:+.4f}, {b1['ci_high']:+.4f}]"
             print(
-                f"{g_label:<32} | {g_k:<4.2f} | {g_log['rouge_1']['f1']:<6.4f} {b1['mean_a']:<8.4f} {b1['mean_b']:<6.4f} | "
+                f"{g_label:<34} | {g_k:<4.2f} | {g_log['rouge_1']['f1']:<6.4f} {b1['mean_a']:<8.4f} {b1['mean_b']:<6.4f} | "
                 f"{b1['obs_diff']:<+8.4f} | {ci_str:<20} | {b2['obs_diff']:<+8.4f} | {bl['obs_diff']:<+8.4f}"
             )
     print("=" * 124)

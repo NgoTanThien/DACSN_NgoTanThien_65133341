@@ -154,7 +154,8 @@ def print_statistical_comparison_table(
         s = res["sign_test"]
         ci_str = f"[{b['ci_low']:+.4f}, {b['ci_high']:+.4f}]"
         wlt_str = f"{s['wins']}/{s['losses']}/{s['ties']}"
-        sig_label = "Có ý nghĩa" if b["significant_ci"] else "Chưa đủ ý nghĩa"
+        is_sig = b.get("is_significant", b["significant_ci"] and b["significant_p"])
+        sig_label = "Có ý nghĩa" if is_sig else "Chưa đủ ý nghĩa"
         print(
             f"{cfg_name:<26} | {metric_label:<8} | {b['mean_a']:<6.4f} {b['mean_b']:<6.4f} {b['obs_diff']:<+7.4f} | "
             f"{ci_str:<20} | {b['p_value']:<6.4f} | {wlt_str:<12} {s['p_value']:<6.4f} | {sig_label}"
