@@ -55,6 +55,7 @@ def split_sentences(text: str) -> List[str]:
 
 
 def tokenize_and_clean(sentence: str, remove_stopwords: bool = True) -> List[str]:
+    "chuyển từng câu sang chữ thường, bỏ dấu câu, bỏ chữ số"
     lowered = sentence.lower()
     cleaned = re.sub(r"[^\w\s]", " ", lowered)
     cleaned = re.sub(r"\d+", " ", cleaned)

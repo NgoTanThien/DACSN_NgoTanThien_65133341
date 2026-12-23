@@ -14,7 +14,7 @@ XÂY ĐỒ THỊ CÂU, CHẠY PAGERANK LẶP, CHỌN CÂU ĐẠI DIỆN VÀ SO S
 2. CẬP NHẬT CHÍNH CỦA DỰ ÁN
 - Thống nhất tiêu chí kết luận ý nghĩa thống kê (alpha = 0.05): Một chênh lệch chỉ được kết luận là "Có ý nghĩa thống kê" khi và chỉ khi đồng thời thỏa mãn 2 điều kiện của Paired Bootstrap (B = 1.000, seed = 42): giá trị 0 không nằm trong khoảng tin cậy CI 95% và p_boot < 0.05. Kiểm định dấu (Exact Sign Test, p_sign) được báo cáo bổ sung nhằm kiểm tra độ bền theo số bài thắng/thua.
 - Bộ dữ liệu 80 bài báo thật từ VietNews (80/80 URL gốc xác minh trực tiếp):
-  + Tập gốc (40 bài, VN_001 đến VN_040): gồm 37 bài Pháp luật / Tòa án, 2 bài Kinh tế / Tài chính và 1 bài Xã hội / Đời sống.
+  + Tập ban đầu (40 bài, VN_001 đến VN_040): gồm 37 bài Pháp luật / Tòa án, 2 bài Kinh tế / Tài chính và 1 bài Xã hội / Đời sống.
   + Tập mở rộng đa chuyên mục (40 bài, VN_041 đến VN_080): gồm 14 bài Kinh tế, 13 bài Giáo dục và 13 bài Thể thao.
 - Chọn K không dùng độ dài tóm tắt mẫu: Khảo sát dải 10%, 15%, 20% tổng số câu của bài (tách biệt với cấu hình tham khảo K = K_ref biết trước độ dài tham chiếu). Lưu ý: mức K = 10% được lựa chọn dựa trên điểm trung bình của chính tập 80 bài báo cáo (chưa tách tập validation độc lập).
 - Chương trình Demo trực tiếp (demo.py): Cho phép dán trực tiếp 1 bài báo bất kỳ (hoặc nạp từ tệp / mã bài mẫu) để in đồng thời K câu tóm tắt của TextRank-TF-IDF và Lead-K.
@@ -25,19 +25,19 @@ XÂY ĐỒ THỊ CÂU, CHẠY PAGERANK LẶP, CHỌN CÂU ĐẠI DIỆN VÀ SO S
 3. CẤU TRÚC THƯ MỤC DỰ ÁN
 
 Thư mục dữ liệu (data/):
-- data/vietnamese_news_dataset.json       : 40 bài báo VietNews tập gốc (37 Pháp luật, 2 Kinh tế, 1 Xã hội; 40/40 source_url).
+- data/vietnamese_news_dataset.json       : 40 bài báo VietNews ban đầu (37 Pháp luật, 2 Kinh tế, 1 Xã hội; 40/40 source_url).
 - data/vietnews_multicategory_dataset.json: 40 bài báo VietNews mở rộng (14 Kinh tế, 13 Giáo dục, 13 Thể thao; 40/40 source_url).
 
 Thư mục mã nguồn lõi (src/):
 - src/preprocessing.py   : Tách câu tiếng Việt (bảo vệ viết tắt, số thập phân), chuẩn hóa và lọc hư từ.
 - src/similarity.py      : Ma trận tương đồng W (log_overlap gốc, raw_overlap bỏ log và điều phối tfidf_cosine).
-- src/tfidf.py           : Tự cài đặt vector TF-IDF (smooth IDF) và độ tương đồng Cosine.
+- src/tfidf.py           : Tính vector TF-IDF (smooth IDF) và độ tương đồng Cosine.
 - src/pagerank.py        : Chuẩn hóa ma trận chuyển tiếp Markov M và thuật toán PageRank lặp.
 - src/textrank.py        : Giải thuật tóm tắt trích rút TextRank Top-K (giữ thứ tự xuất hiện ban đầu).
 - src/baseline.py        : Phương pháp đường cơ sở Lead-K (trích K câu đầu bài báo).
 - src/k_selection.py     : Chọn K theo tỉ lệ độ dài (10%, 15%, 20% - thực tế) và K_ref (cấu hình tham khảo).
-- src/rouge.py           : Tự cài đặt ROUGE-1, ROUGE-2, ROUGE-L (Precision, Recall, F1) và tổng hợp trung bình.
-- src/statistics_test.py : Tự cài đặt Paired Bootstrap (B = 1.000, CI 95%) và Exact Two-Sided Sign Test.
+- src/rouge.py           : Tính ROUGE-1, ROUGE-2, ROUGE-L (Precision, Recall, F1) và tổng hợp trung bình.
+- src/statistics_test.py : Cài đặt Paired Bootstrap (B = 1.000, CI 95%) và Exact Two-Sided Sign Test.
 - src/evaluation.py      : Đọc dữ liệu, đánh giá toàn tập, phân tích thắng/thua và in bảng kết quả.
 
 Thư mục kiểm thử đơn vị (tests/):
@@ -53,7 +53,7 @@ Thư mục kiểm thử đơn vị (tests/):
 Tệp gốc dự án:
 - main.py     : Chạy toàn bộ thực nghiệm định lượng trên 80 bài báo và kiểm định ý nghĩa thống kê.
 - demo.py     : Chương trình demo tương tác (CLI): dán 1 bài báo -> in K câu tóm tắt của TextRank-TF-IDF và Lead-K.
-- web_demo.py : Giao diện Web Demo cục bộ thuần Python (http://127.0.0.1:8000) chạy trực quan trên trình duyệt.
+- web_demo.py : Giao diện Web Demo cục bộ (http://127.0.0.1:8000) chạy trên trình duyệt.
 - .gitignore  : Loại trừ __pycache__, tệp bytecode, tệp tạm và tệp báo cáo khỏi kho mã nguồn.
 - README.md   : Tài liệu mô tả dự án, hướng dẫn chạy thực nghiệm và hướng dẫn chạy demo.
 
@@ -64,7 +64,7 @@ Tệp gốc dự án:
 Yêu cầu môi trường: Python 3.9 trở lên (máy thực nghiệm sử dụng Python 3.15).
 Khuyến nghị thêm cờ -B để Python không tạo thư mục __pycache__ cục bộ.
 
-a. Chạy WEB DEMO trực quan trên trình duyệt (Python thuần, không cần cài thư viện ngoài):
+a. Chạy WEB DEMO trên trình duyệt (chạy cục bộ tại cổng 8000):
   python3.15 -B web_demo.py
   Sau khi chạy, trình duyệt sẽ tự động mở tại địa chỉ http://127.0.0.1:8000 (có thể đổi cổng bằng --port 8080).
   Trên giao diện Web, người dùng có thể:
@@ -100,17 +100,17 @@ d. Chạy toàn bộ thực nghiệm trên 80 bài báo (kiểm định Bootstra
 
 5. TÓM TẮT KẾT QUẢ THỰC NGHIỆM
 
-a. Kiểm định ý nghĩa thống kê trên 40 bài tập gốc (TextRank-TF-IDF vs Lead-K, Bootstrap B = 1.000, CI 95%):
+a. Kiểm định ý nghĩa thống kê trên 40 bài ban đầu (TextRank-TF-IDF vs Lead-K, Bootstrap B = 1.000, CI 95%):
 - K = 10% (không mẫu, TB 1.57 câu): R-1 F1 = 0.2600 vs 0.2483 | Diff = +0.0118 | CI 95% = [-0.0289, +0.0492] | p_boot = 0.5580 | Sign 20/15/5 (p = 0.4996) -> Chưa đủ ý nghĩa
 - K = 15% (không mẫu, TB 2.27 câu): R-1 F1 = 0.2500 vs 0.2559 | Diff = -0.0059 | CI 95% = [-0.0478, +0.0343] | p_boot = 0.7850 | Sign 20/19/1 (p = 1.0000) -> Chưa đủ ý nghĩa
 - K = 20% (không mẫu, TB 3.00 câu): R-1 F1 = 0.2456 vs 0.2483 | Diff = -0.0027 | CI 95% = [-0.0378, +0.0317] | p_boot = 0.8630 | Sign 19/20/1 (p = 1.0000) -> Chưa đủ ý nghĩa
 - K = 3 (cố định, TB 3.00 câu)    : R-1 F1 = 0.2473 vs 0.2502 | Diff = -0.0029 | CI 95% = [-0.0360, +0.0296] | p_boot = 0.8410 | Sign 20/20/0 (p = 1.0000) -> Chưa đủ ý nghĩa
 - K = K_ref (cấu hình tham khảo)  : R-1 F1 = 0.2738 vs 0.2624 | Diff = +0.0114 | CI 95% = [-0.0432, +0.0643] | p_boot = 0.7080 | Sign 18/17/5 (p = 1.0000) -> Chưa đủ ý nghĩa
--> Theo tiêu chí thống nhất (0 không thuộc CI 95% và p_boot < 0.05), chưa có bằng chứng thống kê cho thấy TextRank-TF-IDF vượt Lead-K trên 40 bài gốc. Ngược lại, khi so nội bộ TextRank-TF-IDF với TextRank gốc tại K = 3, mức tăng có ý nghĩa thống kê trên cả 3 độ đo (R-1 Diff = +0.0232, CI 95% = [+0.0082, +0.0387], p_boot = 0.0040; R-2 p_boot = 0.0060; R-L p_boot = 0.0040).
+-> Theo tiêu chí thống nhất (0 không thuộc CI 95% và p_boot < 0.05), chưa có bằng chứng thống kê cho thấy TextRank-TF-IDF vượt Lead-K trên 40 bài ban đầu. Ngược lại, khi so nội bộ TextRank-TF-IDF với TextRank gốc tại K = 3, mức tăng có ý nghĩa thống kê trên cả 3 độ đo (R-1 Diff = +0.0232, CI 95% = [+0.0082, +0.0387], p_boot = 0.0040; R-2 p_boot = 0.0060; R-L p_boot = 0.0040).
 
 b. Đánh giá Lead Bias theo tập dữ liệu và chuyên mục (K = 10%, không dùng tóm tắt mẫu):
-- Tập gốc (40 bài: 37 PL, 2 KT, 1 XH) : TR-TFIDF = 0.2600 vs Lead-10% = 0.2483 (Diff = +0.0118, CI 95% = [-0.0289, +0.0492])
-  + Riêng nhóm Pháp luật (37/40 gốc)  : TR-TFIDF = 0.2566 vs Lead-10% = 0.2446 (Diff = +0.0120, CI 95% = [-0.0300, +0.0570])
+- Tập ban đầu (40 bài: 37 PL, 2 KT, 1 XH) : TR-TFIDF = 0.2600 vs Lead-10% = 0.2483 (Diff = +0.0118, CI 95% = [-0.0289, +0.0492])
+  + Riêng nhóm Pháp luật (37/40 bài đầu)  : TR-TFIDF = 0.2566 vs Lead-10% = 0.2446 (Diff = +0.0120, CI 95% = [-0.0300, +0.0570])
 - Kinh tế (14 bài mở rộng)            : TR-TFIDF = 0.2619 vs Lead-10% = 0.2794 (Diff = -0.0175, CI 95% = [-0.0608, +0.0370])
 - Giáo dục (13 bài mở rộng)           : TR-TFIDF = 0.2982 vs Lead-10% = 0.3160 (Diff = -0.0178, CI 95% = [-0.0761, +0.0403])
 - Thể thao (13 bài mở rộng)           : TR-TFIDF = 0.2341 vs Lead-10% = 0.2369 (Diff = -0.0028, CI 95% = [-0.0672, +0.0470])

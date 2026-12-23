@@ -363,7 +363,7 @@ HTML_PAGE = """<!DOCTYPE html>
   <header>
     <div class="inner">
       <h1>Demo Tóm Tắt Trích Rút Văn Bản Tiếng Việt — TextRank (TF-IDF) vs Lead-K</h1>
-      <p>Đồ án Cơ sở ngành | Ngô Tấn Thiện (65133341 - 65.CNTT-1) | Cài đặt thuần Python, không phụ thuộc thư viện ngoài</p>
+      <p>Đồ án Cơ sở ngành | Ngô Tấn Thiện (65133341 - 65.CNTT-1)</p>
     </div>
   </header>
 
@@ -464,7 +464,7 @@ HTML_PAGE = """<!DOCTYPE html>
     </section>
 
     <footer>
-      Khoa Công nghệ Thông tin — Trường Đại học Nha Trang | Thuật toán TextRank cài đặt thuần Python
+      Khoa Công nghệ Thông tin — Trường Đại học Nha Trang | Thuật toán TextRank
     </footer>
   </main>
 

@@ -37,7 +37,7 @@ def run_week6_evaluation() -> None:
 
     print("=" * 124)
     print("CHƯƠNG TRÌNH THỰC NGHIỆM TÓM TẮT VĂN BẢN TIẾNG VIỆT - TEXTRANK VS LEAD-K")
-    summarize_dataset_header("Tập gốc (40 bài)", orig_ds)
+    summarize_dataset_header("Tập ban đầu (40 bài)", orig_ds)
     summarize_dataset_header("Tập mở rộng đa chuyên mục (40 bài mới)", multi_ds)
     summarize_dataset_header("Tập gộp toàn bộ (80 bài)", all_ds)
     print("=" * 124)
@@ -51,7 +51,7 @@ def run_week6_evaluation() -> None:
     ]
 
     # -------------------------------------------------------------------------
-    # PHẦN 1: KIỂM ĐỊNH Ý NGHĨA THỐNG KÊ TRÊN 40 BÀI GỐC (BOOTSTRAP 1000 & SIGN TEST)
+    # PHẦN 1: KIỂM ĐỊNH Ý NGHĨA THỐNG KÊ TRÊN 40 BÀI BAN ĐẦU (BOOTSTRAP 1000 & SIGN TEST)
     # -------------------------------------------------------------------------
     orig_prf_rows = []
     orig_stat_rows = []
@@ -80,11 +80,11 @@ def run_week6_evaluation() -> None:
                 orig_internal_stat_rows.append((label, metric_name, stats_vs_log[metric_key]))
 
     print_statistical_comparison_table(
-        "[PHẦN 1A] KIỂM ĐỊNH THỐNG KÊ TRÊN 40 BÀI GỐC (BOOTSTRAP B=1000, CI 95% & SIGN TEST): TEXTRANK-TF-IDF VS LEAD-K",
+        "[PHẦN 1A] KIỂM ĐỊNH THỐNG KÊ TRÊN 40 BÀI BAN ĐẦU (BOOTSTRAP B=1000, CI 95% & SIGN TEST): TEXTRANK-TF-IDF VS LEAD-K",
         orig_stat_rows
     )
     print_statistical_comparison_table(
-        "[PHẦN 1B] ĐỐI CHỨNG NỘI BỘ TRÊN 40 BÀI GỐC (BOOTSTRAP B=1000, CI 95% & SIGN TEST): TEXTRANK-TF-IDF VS TEXTRANK GỐC",
+        "[PHẦN 1B] ĐỐI CHỨNG NỘI BỘ TRÊN 40 BÀI BAN ĐẦU (BOOTSTRAP B=1000, CI 95% & SIGN TEST): TEXTRANK-TF-IDF VS TEXTRANK GỐC",
         orig_internal_stat_rows,
         label_a="TFIDF",
         label_b="GỐC"
@@ -94,7 +94,7 @@ def run_week6_evaluation() -> None:
     # PHẦN 2: CHỌN K KHÔNG DÙNG ĐỘ DÀI TÓM TẮT MẪU (10%, 15%, 20%) VS K=3 VÀ K_REF (THAM KHẢO)
     # -------------------------------------------------------------------------
     print_prf_table(
-        "[PHẦN 2A] 40 BÀI GỐC: SO SÁNH K KHÔNG DÙNG MẪU (10%, 15%, 20%) VS K = 3 VÀ K = K_REF (CẤU HÌNH THAM KHẢO)",
+        "[PHẦN 2A] 40 BÀI BAN ĐẦU: SO SÁNH K KHÔNG DÙNG MẪU (10%, 15%, 20%) VS K = 3 VÀ K = K_REF (CẤU HÌNH THAM KHẢO)",
         orig_prf_rows
     )
 
@@ -152,8 +152,8 @@ def run_week6_evaluation() -> None:
     )
 
     category_groups = [
-        ("Tập gốc (40 bài: 37 PL/2 KT/1 XH)", orig_ds),
-        ("  - Riêng Pháp luật (37/40 gốc)", [a for a in orig_ds if a["category"] == "Pháp luật / Tòa án"]),
+        ("Tập ban đầu (40 bài: 37 PL/2 KT/1 XH)", orig_ds),
+        ("  - Riêng Pháp luật (37/40 bài đầu)", [a for a in orig_ds if a["category"] == "Pháp luật / Tòa án"]),
         ("Kinh tế (14 bài mở rộng)", [a for a in multi_ds if a["category"] == "Kinh tế"]),
         ("Giáo dục (13 bài mở rộng)", [a for a in multi_ds if a["category"] == "Giáo dục"]),
         ("Thể thao (13 bài mở rộng)", [a for a in multi_ds if a["category"] == "Thể thao"]),
